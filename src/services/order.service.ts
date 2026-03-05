@@ -26,7 +26,11 @@ export const createOrder = async (
     }
   });
 
-  const orderItems = cart.items.map(item => ({
+  const orderItems = cart.items.map((item: {
+    productId: string;
+    quantity: number;
+    totalPrice: number;
+  }) => ({
     orderId: order.id,
     productId: item.productId,
     quantity: item.quantity,

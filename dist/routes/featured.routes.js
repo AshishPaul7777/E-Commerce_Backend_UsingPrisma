@@ -1,0 +1,10 @@
+"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+const express_1 = require("express");
+const featured_controller_1 = require("../controllers/featured.controller");
+const auth_middleware_1 = require("../middleware/auth.middleware");
+const role_middleware_1 = require("../middleware/role.middleware");
+const router = (0, express_1.Router)();
+router.post("/", auth_middleware_1.authenticate, (0, role_middleware_1.authorize)("SELLER"), featured_controller_1.addFeatured);
+router.get("/", featured_controller_1.getFeatured);
+exports.default = router;
