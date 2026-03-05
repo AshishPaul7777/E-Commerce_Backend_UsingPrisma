@@ -1,0 +1,128 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id        String   @id @default(uuid())
+  name      String
+  email     String   @unique
+  password  String
+  role      Role
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt @default(now())
+
+  address   Address?
+  carts     Cart[]
+  orders    Order[]
+  refreshTokens RefreshToken[]
+}
+
+model Address {
+  id      String @id @default(uuid())
+  userId  String @unique
+
+  street  String
+  city    String
+  state   String
+  country String
+  pincode String
+
+  user User @relation(fields: [userId], references: [id])
+}
+
+model Product {
+  id          String   @id @default(uuid())
+  title       String
+  description String
+  stock       Int
+  productImg  String
+  price       Float
+  createdAt   DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  cartItems   CartItem[]
+  orderItems  OrderItem[]
+  featured    Featured[]
+}
+
+model Featured {
+  id        String   @id @default(uuid())
+  productId String
+  createdAt DateTime @default(now())
+
+  product Product @relation(fields: [productId], references: [id])
+}
+
+model Cart {
+  id        String   @id @default(uuid())
+  userId    String   
+  createdAt DateTime @default(now())
+
+  user  User       @relation(fields: [userId], references: [id])
+  items CartItem[]
+   @@index([userId])
+}
+
+model CartItem {
+  id         String  @id @default(uuid())
+  cartId     String  
+  productId  String 
+  quantity   Int
+  totalPrice Float
+
+  cart    Cart    @relation(fields: [cartId], references: [id])
+  product Product @relation(fields: [productId], references: [id])
+  @@index([cartId])
+  @@index([productId])
+}
+
+model Order {
+  id               String   @id @default(uuid())
+  userId           String
+  paymentMethod    String
+  expectedDelivery DateTime
+  shippingAddress  String
+  createdAt        DateTime @default(now())
+  status OrderStatus @default(PENDING)
+  user  User        @relation(fields: [userId], references: [id])
+  items OrderItem[]
+}
+
+model OrderItem {
+  id         String  @id @default(uuid())
+  orderId    String  
+  productId  String 
+  quantity   Int
+  totalPrice Float
+
+  order   Order   @relation(fields: [orderId], references: [id])
+  product Product @relation(fields: [productId], references: [id])
+  @@index([orderId])
+  @@index([productId])
+}
+
+enum Role {
+  SELLER
+  BUYER
+}
+
+enum OrderStatus {
+  PENDING
+  PAID
+  SHIPPED
+  DELIVERED
+  CANCELLED
+}
+
+model RefreshToken {
+  id        String   @id @default(uuid())
+  token     String   @unique
+  userId    String
+  createdAt DateTime @default(now())
+  expiresAt DateTime
+
+  user User @relation(fields: [userId], references: [id])
+}
